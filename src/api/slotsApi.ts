@@ -7,6 +7,7 @@ interface BackendSlot {
   slot_date: string;
   start_time: string;
   end_time: string;
+  is_booked?: boolean;
   created_at: string;
 }
 
@@ -21,7 +22,7 @@ function mapSlot(row: BackendSlot): TimeSlot {
     date: row.slot_date,
     startTime: formatTime(row.start_time),
     endTime: formatTime(row.end_time),
-    isBooked: false,
+    isBooked: Boolean(row.is_booked),
     createdAt: row.created_at,
   };
 }
