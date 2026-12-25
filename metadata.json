@@ -1,0 +1,6 @@
+{
+  "name": "SlotGrid — Slot Booking Management System",
+  "description": "A modern slot booking management platform with a customer booking experience and a full-featured admin dashboard for managing services, time slots, bookings, and customers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
