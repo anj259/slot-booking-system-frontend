@@ -1,12 +1,11 @@
 import { format, parseISO, isBefore, startOfDay, isValid } from 'date-fns';
 
 export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
+  const formatted = new Intl.NumberFormat('en-IN', {
     minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(amount);
+  return `Rs. ${formatted}`;
 }
 
 export function formatDateDisplay(dateStr: string, pattern = 'MMM d, yyyy'): string {
