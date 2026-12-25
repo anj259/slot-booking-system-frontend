@@ -12,16 +12,14 @@ import { Modal } from '@/src/components/ui/Modal';
 import { ConfirmDialog } from '@/src/components/ui/ConfirmDialog';
 import { DataTable, type ColumnDef } from '@/src/components/ui/DataTable';
 import { EmptyState } from '@/src/components/ui/EmptyState';
-import { ServiceImage } from '@/src/components/ui/ServiceImage';
 
 const EMPTY_FORM: ServiceFormPayload = {
   name: '',
-  category: 'Advisory',
+  category: 'General',
   description: '',
   price: 150,
   durationMinutes: 60,
   isActive: true,
-  imageUrl: '',
 };
 
 export function AdminServicesPage() {
@@ -73,7 +71,6 @@ export function AdminServicesPage() {
       price: svc.price,
       durationMinutes: svc.durationMinutes,
       isActive: svc.isActive,
-      imageUrl: svc.imageUrl ?? '',
     });
     setFormErrors({});
     setModalOpen(true);
@@ -150,7 +147,6 @@ export function AdminServicesPage() {
       render: (svc) => (
         <div className="min-w-0">
           <p className="font-medium text-slate-900">{svc.name}</p>
-          <p className="text-xs text-slate-500">{svc.category}</p>
         </div>
       ),
     },
@@ -308,18 +304,10 @@ export function AdminServicesPage() {
               key={svc.id}
               className="flex flex-col rounded-xl border border-slate-200 bg-white overflow-hidden"
             >
-              <div className="aspect-[16/9] w-full bg-slate-100">
-                <ServiceImage
-                  src={svc.imageUrl}
-                  alt={svc.name}
-                  category={svc.category}
-                  accentVariant={svc.accentVariant}
-                />
-              </div>
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-slate-500">
-                    {svc.category} · <span className="tabular-nums">{svc.durationMinutes} min</span>
+                  <span className="text-xs text-slate-500 tabular-nums">
+                    {svc.durationMinutes} min
                   </span>
                   <StatusBadge status={svc.isActive ? 'active' : 'inactive'} />
                 </div>
@@ -395,12 +383,6 @@ export function AdminServicesPage() {
               error={formErrors.name}
               required
             />
-            <Input
-              label="Category"
-              placeholder="e.g., Strategy, Finance, Design"
-              value={form.category}
-              onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-            />
           </div>
 
           <Textarea
@@ -437,13 +419,6 @@ export function AdminServicesPage() {
               required
             />
           </div>
-
-          <Input
-            label="Image URL (optional)"
-            placeholder="Leave empty to use default studio cover"
-            value={form.imageUrl ?? ''}
-            onChange={(e) => setForm((f) => ({ ...f, imageUrl: e.target.value }))}
-          />
 
           <label className="inline-flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer pt-1">
             <input

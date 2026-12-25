@@ -1,4 +1,9 @@
-const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() ?? '';
+const rawBaseUrl =
+  (
+    (import.meta.env.VITE_API_BASE_URL as string | undefined) ??
+    (import.meta.env.VITE_API_URL as string | undefined) ??
+    'http://localhost:5000/api'
+  ).trim();
 const rawMockFlag = (import.meta.env.VITE_USE_MOCK_API as string | undefined)?.trim().toLowerCase();
 
 export const ENV = {

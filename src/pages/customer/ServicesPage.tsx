@@ -7,7 +7,6 @@ import { cn, formatCurrency } from '@/src/utils/format';
 import { Input } from '@/src/components/ui/Input';
 import { Button } from '@/src/components/ui/Button';
 import { EmptyState } from '@/src/components/ui/EmptyState';
-import { ServiceImage } from '@/src/components/ui/ServiceImage';
 
 export function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
@@ -33,24 +32,15 @@ export function ServicesPage() {
     loadServices();
   }, [loadServices]);
 
-  const categories = useMemo(() => {
-    const unique = Array.from(new Set(services.map((s) => s.category)));
-    return ['all', ...unique.sort()];
-  }, [services]);
-
   const filtered = useMemo(() => {
-    return services.filter((service) => {
-      const matchesCategory =
-        selectedCategory === 'all' || service.category === selectedCategory;
-      const q = search.trim().toLowerCase();
-      const matchesSearch =
-        !q ||
+    const q = search.trim().toLowerCase();
+    if (!q) return services;
+    return services.filter(
+      (service) =>
         service.name.toLowerCase().includes(q) ||
-        service.description.toLowerCase().includes(q) ||
-        service.category.toLowerCase().includes(q);
-      return matchesCategory && matchesSearch;
-    });
-  }, [services, search, selectedCategory]);
+        service.description.toLowerCase().includes(q)
+    );
+  }, [services, search]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -73,27 +63,6 @@ export function ServicesPage() {
           />
         </div>
       </div>
-
-      {/* Category Filter Tabs */}
-      {categories.length > 2 && (
-        <div className="mb-8 flex flex-wrap items-center gap-1.5 border-b border-slate-200 pb-4">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={cn(
-                'rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer',
-                selectedCategory === cat
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-slate-900'
-              )}
-            >
-              {cat === 'all' ? 'All Categories' : cat}
-            </button>
-          ))}
-        </div>
-      )}
 
       {error ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -146,19 +115,8 @@ export function ServicesPage() {
               key={service.id}
               className="group flex flex-col rounded-xl border border-slate-200 bg-white overflow-hidden transition-shadow duration-200 hover:shadow-md"
             >
-              <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
-                <ServiceImage
-                  src={service.imageUrl}
-                  alt={service.name}
-                  category={service.category}
-                  accentVariant={service.accentVariant}
-                  className="transition-transform duration-300 group-hover:scale-[1.03]"
-                />
-              </div>
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-center gap-2 text-xs text-slate-500">
-                  <span>{service.category}</span>
-                  <span aria-hidden="true">·</span>
                   <span className="tabular-nums">{service.durationMinutes} min</span>
                 </div>
                 <h2 className="mt-2 font-display text-lg font-semibold text-slate-900">

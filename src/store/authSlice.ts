@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
 import { authApi } from '@/src/api/authApi';
 import { ENV } from '@/src/config/env';
+import { supabase } from '@/src/services/supabase';
 import type {
   AuthSession,
   LoginPayload,
@@ -47,19 +48,48 @@ export const restoreSession = createAsyncThunk<AuthSession | null>(
   'auth/restoreSession',
   async () => {
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        let role: 'admin' | 'customer' =
+          session.user.user_metadata?.role === 'admin' ||
+          session.user.app_metadata?.role === 'admin'
+            ? 'admin'
+            : 'customer';
+        let fullName =
+          (session.user.user_metadata?.full_name as string | undefined) || 'Customer';
+
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('full_name, role')
+          .eq('id', session.user.id)
+          .single();
+
+        if (profile?.full_name) fullName = profile.full_name;
+        if (profile?.role === 'admin') role = 'admin';
+
+        const restored: AuthSession = {
+          user: {
+            id: session.user.id,
+            fullName,
+            email: session.user.email ?? '',
+            role,
+            createdAt: session.user.created_at ?? new Date().toISOString(),
+          },
+          token: session.access_token,
+        };
+        persistSession(restored);
+        return restored;
+      }
+
       const raw = localStorage.getItem(ENV.sessionStorageKey);
       if (!raw) return null;
       const saved = JSON.parse(raw) as AuthSession;
-      if (!saved?.token || (saved.expiresAt && new Date(saved.expiresAt).getTime() <= Date.now())) {
+      if (!saved?.token || !saved?.user) {
         clearStoredSession();
         return null;
       }
-      const user = await authApi.getCurrentUser();
-      const refreshed: AuthSession = { ...saved, user };
-      persistSession(refreshed);
-      return refreshed;
+      return saved;
     } catch {
-      clearStoredSession();
       return null;
     }
   }
