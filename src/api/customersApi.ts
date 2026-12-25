@@ -1,15 +1,17 @@
-import { ENV } from '@/src/config/env';
 import { apiRequest } from '@/src/api/httpClient';
-import { mockService } from '@/src/api/mockService';
 import type { CustomerSummary } from '@/src/types';
 
 export const customersApi = {
-  list(search?: string): Promise<CustomerSummary[]> {
-    if (ENV.useMockApi) {
-      return mockService.listCustomers(search);
+  async list(search?: string): Promise<CustomerSummary[]> {
+    const customers = await apiRequest<CustomerSummary[]>('/admin/customers');
+    if (search?.trim()) {
+      const q = search.trim().toLowerCase();
+      return customers.filter(
+        (c) =>
+          c.fullName.toLowerCase().includes(q) ||
+          c.email.toLowerCase().includes(q)
+      );
     }
-    return apiRequest<CustomerSummary[]>('/admin/customers', {
-      query: { search },
-    });
+    return customers;
   },
 };

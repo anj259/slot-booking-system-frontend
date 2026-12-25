@@ -101,15 +101,6 @@ export function AdminBookingsPage() {
 
   const columns: ColumnDef<Booking>[] = [
     {
-      key: 'id',
-      header: 'Booking ID',
-      render: (row) => (
-        <span className="font-mono text-xs font-medium text-slate-700 tabular-nums whitespace-nowrap">
-          {row.bookingCode}
-        </span>
-      ),
-    },
-    {
       key: 'customer',
       header: 'Customer',
       render: (row) => (

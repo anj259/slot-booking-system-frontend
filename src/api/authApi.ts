@@ -1,6 +1,7 @@
 import { ENV } from '@/src/config/env';
 import { apiRequest, getStoredToken } from '@/src/api/httpClient';
 import { mockService } from '@/src/api/mockService';
+import { supabase } from '@/src/services/supabase';
 import type {
   AuthSession,
   ForgotPasswordPayload,
@@ -62,9 +63,6 @@ export const authApi = {
   },
 
   async logout(): Promise<void> {
-    if (ENV.useMockApi) {
-      return;
-    }
-    await apiRequest<void>('/auth/logout', { method: 'POST' });
+    await supabase.auth.signOut();
   },
 };
