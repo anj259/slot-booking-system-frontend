@@ -126,11 +126,15 @@ export function AdminSlotsPage() {
         endTime,
         durationMinutes: Number(durationMinutes),
       });
-      const msg =
-        result.skippedOverlaps > 0
-          ? `Generated ${result.created.length} slot(s). Skipped ${result.skippedOverlaps} overlapping slot(s).`
-          : `Generated ${result.created.length} slot(s) successfully.`;
-      toast.success(msg);
+      if (result.created.length === 0 && result.skippedOverlaps > 0) {
+        toast.error('Slot is already added.');
+      } else {
+        const msg =
+          result.skippedOverlaps > 0
+            ? `Generated ${result.created.length} slot(s). Skipped ${result.skippedOverlaps} already added slot(s).`
+            : `Generated ${result.created.length} slot(s) successfully.`;
+        toast.success(msg);
+      }
       await fetchSlots();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to generate slots.');

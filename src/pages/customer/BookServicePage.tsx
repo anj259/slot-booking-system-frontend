@@ -29,7 +29,6 @@ import { DatePicker } from '@/src/components/ui/DatePicker';
 import { Button } from '@/src/components/ui/Button';
 import { Textarea } from '@/src/components/ui/Textarea';
 import { LoadingSpinner } from '@/src/components/ui/LoadingSpinner';
-import { ServiceImage } from '@/src/components/ui/ServiceImage';
 
 const STEP_LABELS = ['Service', 'Date', 'Time Slot', 'Confirm'];
 
@@ -394,22 +393,46 @@ export function BookServicePage() {
                     Past dates are disabled. Availability updates automatically.
                   </p>
                 </div>
-                <span className="text-xs font-medium text-indigo-700 tabular-nums">
-                  {isLoadingSlots ? 'Checking...' : `${openSlotsCount} open slot(s)`}
+                <span
+                  className={cn(
+                    'text-xs font-medium tabular-nums',
+                    !isLoadingSlots && openSlotsCount === 0
+                      ? 'text-slate-400'
+                      : 'text-indigo-700'
+                  )}
+                >
+                  {isLoadingSlots
+                    ? 'Checking...'
+                    : openSlotsCount === 0
+                      ? 'No slots on this date'
+                      : `${openSlotsCount} open slot(s)`}
                 </span>
               </div>
 
-              <DatePicker
-                value={selectedDate}
-                onChange={handleDateChange}
-                disablePast
-              />
+              <div
+                className={cn(
+                  'transition-all',
+                  !isLoadingSlots && openSlotsCount === 0 && 'opacity-70'
+                )}
+              >
+                <DatePicker
+                  value={selectedDate}
+                  onChange={handleDateChange}
+                  disablePast
+                />
+              </div>
 
               <div className="flex items-center justify-between pt-2">
                 <Button variant="outline" onClick={() => setCurrentStep(1)}>
                   Change Service
                 </Button>
-                <Button onClick={() => setCurrentStep(3)}>
+                <Button
+                  onClick={() => setCurrentStep(3)}
+                  disabled={isLoadingSlots || openSlotsCount === 0}
+                  className={cn(
+                    !isLoadingSlots && openSlotsCount === 0 && 'opacity-50 blur-[0.5px]'
+                  )}
+                >
                   Continue to Time Slots
                 </Button>
               </div>
@@ -627,14 +650,6 @@ export function BookServicePage() {
 
         {/* Sticky Booking Summary Sidebar */}
         <aside className="lg:col-span-4 lg:sticky lg:top-24 rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <div className="aspect-[16/10] w-full bg-slate-100">
-            <ServiceImage
-              src={selectedService.imageUrl}
-              alt={selectedService.name}
-              category={selectedService.category}
-              accentVariant={selectedService.accentVariant}
-            />
-          </div>
           <div className="p-5 space-y-4">
             <div>
               <p className="text-xs text-slate-500">{selectedService.category}</p>
