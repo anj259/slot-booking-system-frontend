@@ -128,6 +128,14 @@ const authSlice = createSlice({
     setUser(state, action: PayloadAction<User>) {
       state.user = action.payload;
     },
+    setAuthSession(state, action: PayloadAction<AuthSession>) {
+      state.user = action.payload.user;
+      state.token = action.payload.token;
+      state.isAuthenticated = true;
+      state.isInitializing = false;
+      state.error = null;
+      persistSession(action.payload);
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -203,5 +211,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { clearAuthError, setUser } = authSlice.actions;
+export const { clearAuthError, setUser, setAuthSession } = authSlice.actions;
 export default authSlice.reducer;

@@ -3,11 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAppDispatch, useAppSelector } from '@/src/store/hooks';
-import { clearAuthError, loginUser } from '@/src/store/authSlice';
+import { clearAuthError, setAuthSession } from '@/src/store/authSlice';
+import { supabase } from '@/src/services/supabase';
 import { Input } from '@/src/components/ui/Input';
 import { Button } from '@/src/components/ui/Button';
-import { ENV } from '@/src/config/env';
-import { DEMO_ACCOUNTS } from '@/src/data/mockDatabase';
 
 export function LoginPage() {
   const dispatch = useAppDispatch();
@@ -36,15 +35,66 @@ export function LoginPage() {
     return Object.keys(next).length === 0;
   };
 
+  const [submitting, setSubmitting] = useState(false);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     dispatch(clearAuthError());
     if (!validate()) return;
 
-    const result = await dispatch(loginUser({ email: email.trim(), password }));
-    if (loginUser.fulfilled.match(result)) {
-      const role = result.payload.user.role;
-      toast.success(`Welcome back, ${result.payload.user.fullName.split(' ')[0]}.`);
+    setSubmitting(true);
+    try {
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (signInError) {
+        toast.error(signInError.message || 'Unable to sign in.');
+        return;
+      }
+
+      const userId = data.user?.id;
+      let role: 'admin' | 'customer' = 'customer';
+      let fullName = (data.user?.user_metadata?.full_name as string | undefined) || 'Customer';
+
+      if (userId) {
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('full_name, role')
+          .eq('id', userId)
+          .single();
+
+        if (profileError) {
+          console.error('Profile fetch error:', profileError);
+        }
+
+        if (profile?.full_name) {
+          fullName = profile.full_name;
+        }
+        if (
+          profile?.role === 'admin' ||
+          data.user?.user_metadata?.role === 'admin' ||
+          data.user?.app_metadata?.role === 'admin'
+        ) {
+          role = 'admin';
+        }
+      }
+
+      dispatch(
+        setAuthSession({
+          user: {
+            id: userId ?? '',
+            fullName,
+            email: data.user?.email ?? email.trim(),
+            role,
+            createdAt: data.user?.created_at ?? new Date().toISOString(),
+          },
+          token: data.session?.access_token ?? '',
+        })
+      );
+
+      toast.success(`Welcome back, ${fullName.split(' ')[0]}.`);
       if (role === 'admin') {
         navigate('/admin/dashboard', { replace: true });
       } else if (fromPath && !fromPath.startsWith('/admin')) {
@@ -52,16 +102,9 @@ export function LoginPage() {
       } else {
         navigate('/', { replace: true });
       }
-    } else {
-      toast.error(result.payload ?? 'Unable to sign in.');
+    } finally {
+      setSubmitting(false);
     }
-  };
-
-  const fillDemo = (role: 'admin' | 'customer') => {
-    dispatch(clearAuthError());
-    setFieldErrors({});
-    setEmail(DEMO_ACCOUNTS[role].email);
-    setPassword(DEMO_ACCOUNTS[role].password);
   };
 
   return (
@@ -124,51 +167,16 @@ export function LoginPage() {
               }
             />
 
-            <div className="flex items-center justify-end">
-              <Link
-                to="/forgot-password"
-                className="text-xs font-medium text-indigo-700 hover:text-indigo-800"
-              >
-                Forgot password?
-              </Link>
-            </div>
-
             <Button
               type="submit"
               className="w-full"
               size="lg"
-              isLoading={isSubmitting}
+              isLoading={isSubmitting || submitting}
               rightIcon={<ArrowRight className="h-4 w-4" />}
             >
               Sign In
             </Button>
           </form>
-
-          {ENV.useMockApi && (
-            <div className="mt-6 pt-5 border-t border-slate-100">
-              <p className="text-xs font-medium text-slate-500 mb-2.5">
-                Quick demo access (local mock mode)
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fillDemo('customer')}
-                >
-                  Fill Customer
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fillDemo('admin')}
-                >
-                  Fill Admin
-                </Button>
-              </div>
-            </div>
-          )}
         </div>
 
         <p className="mt-6 text-center text-sm text-slate-600">

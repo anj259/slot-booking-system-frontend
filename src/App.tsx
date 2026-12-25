@@ -8,7 +8,6 @@ import { AdminLayout } from '@/src/layouts/AdminLayout';
 
 import { LoginPage } from '@/src/pages/auth/LoginPage';
 import { RegisterPage } from '@/src/pages/auth/RegisterPage';
-import { ForgotPasswordPage } from '@/src/pages/auth/ForgotPasswordPage';
 
 import { HomePage } from '@/src/pages/customer/HomePage';
 import { ServicesPage } from '@/src/pages/customer/ServicesPage';
@@ -35,7 +34,6 @@ export default function App() {
         {/* Public Authentication Routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
         {/* Customer Website Routes */}
         <Route element={<CustomerLayout />}>

@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAppDispatch, useAppSelector } from '@/src/store/hooks';
-import { clearAuthError, registerUser } from '@/src/store/authSlice';
+import { clearAuthError, setAuthSession } from '@/src/store/authSlice';
+import { supabase } from '@/src/services/supabase';
 import { Input } from '@/src/components/ui/Input';
 import { Button } from '@/src/components/ui/Button';
 
@@ -40,24 +41,49 @@ export function RegisterPage() {
     return Object.keys(next).length === 0;
   };
 
+  const [submitting, setSubmitting] = useState(false);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     dispatch(clearAuthError());
     if (!validate()) return;
 
-    const result = await dispatch(
-      registerUser({
-        fullName: fullName.trim(),
+    setSubmitting(true);
+    try {
+      const { data, error: signUpError } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-      })
-    );
+        options: {
+          data: {
+            full_name: fullName.trim(),
+          },
+        },
+      });
 
-    if (registerUser.fulfilled.match(result)) {
+      if (signUpError) {
+        toast.error(signUpError.message || 'Registration failed.');
+        return;
+      }
+
+      if (data.user) {
+        dispatch(
+          setAuthSession({
+            user: {
+              id: data.user.id,
+              fullName: fullName.trim(),
+              email: data.user.email ?? email.trim(),
+              role: 'customer',
+              createdAt: data.user.created_at ?? new Date().toISOString(),
+            },
+            token: data.session?.access_token ?? '',
+          })
+        );
+      }
+
       toast.success('Account created. Welcome to SlotGrid.');
       navigate('/', { replace: true });
-    } else {
-      toast.error(result.payload ?? 'Registration failed.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -155,7 +181,7 @@ export function RegisterPage() {
               }
             />
 
-            <Button type="submit" className="w-full" size="lg" isLoading={isSubmitting}>
+            <Button type="submit" className="w-full" size="lg" isLoading={isSubmitting || submitting}>
               Create Account
             </Button>
           </form>
